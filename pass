@@ -1,0 +1,55 @@
+import re
+
+def check_password_strength(password):
+    # Criteria tracking
+    length_criteria = len(password) >= 8
+    upper_criteria = any(c.isupper() for c in password)
+    lower_criteria = any(c.islower() for c in password)
+    digit_criteria = any(c.isdigit() for c in password)
+    # Checks for common special characters
+    special_criteria = bool(re.search(r"[!@#$%^&*(),.?\":{}|<>_+\-=\[\]\\/;`~]", password))
+    
+    # Calculate total score
+    criteria_met = [length_criteria, upper_criteria, lower_criteria, digit_criteria, special_criteria]
+    score = sum(criteria_met)
+    
+    # Classification
+    if score == 5:
+        strength = "Strong"
+    elif 3 <= score <= 4:
+        strength = "Medium"
+    else:
+        strength = "Weak"
+        
+    # Feedback generation
+    feedback = []
+    if not length_criteria:
+        feedback.append("- Make it at least 8 characters long.")
+    if not upper_criteria:
+        feedback.append("- Add at least one uppercase letter (A-Z).")
+    if not lower_criteria:
+        feedback.append("- Add at least one lowercase letter (a-z).")
+    if not digit_criteria:
+        feedback.append("- Include at least one number (0-9).")
+    if not special_criteria:
+        feedback.append("- Include at least one special character (e.g., !, @, #, $, %).")
+        
+    return strength, feedback
+
+def main():
+    print("--- Password Strength Checker ---")
+    user_password = input("Enter a password to evaluate: ")
+    
+    strength, suggestions = check_password_strength(user_password)
+    
+    print(f"\nPassword Classification: **{strength}**")
+    
+    if suggestions:
+        print("\nSuggestions to improve security:")
+        for tip in suggestions:
+            print(tip)
+    else:
+        print("Excellent! Your password meets all security criteria.")
+
+if __name__ == "__main__":
+    main()
